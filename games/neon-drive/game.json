@@ -1,0 +1,11 @@
+{
+  "title": "NEON DRIVE",
+  "genre": "race",
+  "description": "ネオンが灯る街を駆け抜けよう。前の車をかわしながら、夕暮れの街でゴールを目指せ。",
+  "controls": "左右の矢印キー、または画面の左右をタップして車線変更。",
+  "author": {
+    "name": "PicoTane",
+    "avatar": 1
+  },
+  "createdAt": "2026-12-16T17:16:00.000Z"
+}
