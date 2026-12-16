@@ -1,0 +1,93 @@
+name: Make a game
+run-name: PicoTane / ${{ inputs.task }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'PicoTane request identifier'
+        required: true
+        type: string
+      request:
+        description: 'Validated game request JSON. Do not include credentials.'
+        required: true
+        type: string
+      check_only:
+        description: 'Exercise development and playtesting without opening a pull request'
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  develop:
+    if: github.ref == 'refs/heads/main' && github.repository == 'HarukiExplorer/PicoTane-Games'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    permissions:
+      contents: read
+    outputs:
+      platform: ${{ steps.platform.outputs.commit }}
+    steps:
+      - name: Check out the platform
+        id: platform
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: HarukiExplorer/PicoTane
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Develop
+        run: node scripts/prepare-game.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      - name: Playtest
+        run: node scripts/check-candidate.ts
+      - name: Upload the verified three files
+        if: ${{ !inputs.check_only }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            candidate/game.js
+            candidate/game.json
+            candidate/cover.webp
+
+  submit:
+    needs: develop
+    if: ${{ !inputs.check_only && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Reuse the trusted platform revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: HarukiExplorer/PicoTane
+          ref: ${{ needs.develop.outputs.platform }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game
+          path: candidate
+      - name: Open or update the game pull request
+        run: node scripts/submit-game.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PICOTANE_URL: ${{ vars.PICOTANE_URL }}

@@ -24,3 +24,15 @@ Node.js 24 でファイル形式とサイズ、メタデータ、構文を検査
 - `games/<24桁の作品ID>` からの自動作成PRは、該当作品の3ファイルだけを変更できます。
 - DependabotでGitHub Actionsの更新を毎週確認します。リポジトリにnpmパッケージはありません。
 - 初期作品の表紙と制作記録は [ARTWORK.md](ARTWORK.md) にあります。
+
+## Web からの制作依頼
+
+本体の `npm run dev:github` はテンプレートで、`npm run dev:github-ai` はAIで [Make a game](.github/workflows/generate.yml) を起動します。AI モードのみ、このリポジトリの Actions Secrets に `OPENAI_API_KEY` が必要です。
+
+- 依頼IDと実行IDで進捗を管理します。実装とブラウザの自動試遊は読み取り専用ジョブで実行します。
+- 別ジョブで検証済みの3ファイルだけを保存します。新しい作品には専用のブランチとPRを作成し、修正は同じPRに追加します。
+- PR本文の試遊リンクはコミットを固定しています。既定のリンクを開くには、本体を `npm run dev:github` で起動してください。
+- ワークフローから自分のPRを承認する処理はありません。人間のコード所有者が内容を確認します。
+- 本体の `npm run github:check` は `check_only` で実際のActionsを起動します。AIやPR作成は使いません。
+
+詳細は [Web と Actions の連携仕様](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/github.md) を参照してください。
