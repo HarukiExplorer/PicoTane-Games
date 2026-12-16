@@ -1,0 +1,11 @@
+{
+  "title": "ビートバニー",
+  "genre": "rhythm",
+  "description": "うさぎのDJに合わせてリズムを刻もう。連続でタイミングが合うとコンボが伸びるよ。",
+  "controls": "ノーツが下のラインに重なったとき、同じ色の列をタップ。D・F・J・Kキーにも対応。",
+  "author": {
+    "name": "PicoTane",
+    "avatar": 5
+  },
+  "createdAt": "2026-12-16T17:12:00.000Z"
+}
