@@ -1,38 +1,60 @@
 # PicoTane Games
 
-[PicoTane](https://github.com/HarukiExplorer/PicoTane) のゲームを収録しています。Webアプリ本体のコードやCloudflareの認証情報はここに置きません。
+This repository hosts the games you can play on [PicoTane](https://github.com/HarukiExplorer/PicoTane). Each new game starts on its own branch. Reviewers can playtest a specific commit before merging the game into `main`.
 
-## 作品を試す
+The [platform repository](https://github.com/HarukiExplorer/PicoTane) contains the web app, generator, and browser player. Keep Cloudflare credentials out of this repository.
 
-1. [本体の開発手順](https://github.com/HarukiExplorer/PicoTane#readme)に従い、ローカルのPicoTaneを起動します。
-2. 公開作品は一覧から選べます。新しい作品はPRに記載の試遊リンクから、対象のコミットを確認します。
-3. 動作、内容、コードをレビューします。承認された作品が `main` にマージされると、公開一覧に反映されます。
+## Play a game or review a submission
 
-## 作品の構成
+Follow the [PicoTane quick start](https://github.com/HarukiExplorer/PicoTane#quick-start) to install the platform. Run the development commands from the platform directory.
 
-作品ごとに `games/<id>/game.json`、`game.js`、`cover.webp` を配置します。ゲーム内の操作や描画については[ゲームAPI](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/game-api.md)を参照してください。
+- **Play a published game.** Run `npm run dev` and choose a game from the [local gallery](http://127.0.0.1:5173/).
+- **Review a submission.** [Connect the platform to GitHub](https://github.com/HarukiExplorer/PicoTane#connect-to-github) and run `npm run dev:github`. The default playtest links use [port 5174](http://127.0.0.1:5174/).
+
+Open the playtest link in the pull request and check that the commit matches the version under review. Test the controls, review the content, and inspect the code changes. Once the code owner approves the game and the required checks pass, merging the pull request into `main` adds the game to the public gallery.
+
+## Game files
+
+Each game lives in `games/<id>/` and contains exactly three files.
+
+| File         | Purpose                                                        |
+| ------------ | -------------------------------------------------------------- |
+| `game.json`  | Title, description, genre, controls, author, and creation date |
+| `game.js`    | Game logic and rendering for the browser player                |
+| `cover.webp` | Cover image for the gallery                                    |
+
+See the [game API](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/game-api.md) (in Japanese) for input and drawing conventions.
+
+### Validate the library
+
+Run the following command from the root of **this repository** with Node.js 24.
 
 ```sh
 node .github/verify.mjs
 ```
 
-Node.js 24 でファイル形式とサイズ、メタデータ、構文を検査します。ゲームのプログラムをNode.jsで実行しないでください。
+The validator checks file names, formats, sizes, metadata, and JavaScript syntax without running game code. **Never execute a submitted game directly in Node.js.** Use the platform's sandboxed browser player for playtesting.
 
-## 運用
+## How web submissions work
 
-- `main` はPRと必須チェック `verify` で保護します。ゲームディレクトリは [CODEOWNERS](.github/CODEOWNERS) によるレビュー対象です。
-- `games/<24桁の作品ID>` からの自動作成PRは、該当作品の3ファイルだけを変更できます。
-- DependabotでGitHub Actionsの更新を毎週確認します。リポジトリにnpmパッケージはありません。
-- 初期作品の表紙と制作記録は [ARTWORK.md](ARTWORK.md) にあります。
+Run these commands from the **PicoTane platform directory**. In either GitHub mode, confirming a submission starts the [Make a game](.github/workflows/generate.yml) workflow and creates or updates a public pull request.
 
-## Web からの制作依頼
+| Command                 | What happens                                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev:github`    | Starts the web app in template mode. No AI key is required.                                                                                                                                |
+| `npm run dev:github-ai` | Starts the web app in AI mode. This mode requires `OPENAI_API_KEY` in the [Actions secrets for PicoTane-Games](https://github.com/HarukiExplorer/PicoTane-Games/settings/secrets/actions). |
+| `npm run github:check`  | Runs a template build and browser playtest in GitHub Actions with `check_only` enabled. It skips AI generation and creates no branch or pull request.                                      |
 
-本体の `npm run dev:github` はテンプレートで、`npm run dev:github-ai` はAIで [Make a game](.github/workflows/generate.yml) を起動します。AI モードのみ、このリポジトリの Actions Secrets に `OPENAI_API_KEY` が必要です。
+The platform tracks each submission by request ID and workflow run ID. A read-only job builds and playtests the game. A separate job writes the three validated files to a dedicated branch and opens a pull request.
 
-- 依頼IDと実行IDで進捗を管理します。実装とブラウザの自動試遊は読み取り専用ジョブで実行します。
-- 別ジョブで検証済みの3ファイルだけを保存します。新しい作品には専用のブランチとPRを作成し、修正は同じPRに追加します。
-- PR本文の試遊リンクはコミットを固定しています。既定のリンクを開くには、本体を `npm run dev:github` で起動してください。
-- ワークフローから自分のPRを承認する処理はありません。人間のコード所有者が内容を確認します。
-- 本体の `npm run github:check` は `check_only` で実際のActionsを起動します。AIやPR作成は使いません。
+Revisions add commits to the same pull request. Each playtest link points to one commit, so earlier links still open the version they originally referenced. A human code owner reviews the submission. The workflow never approves its own pull requests.
 
-詳細は [Web と Actions の連携仕様](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/github.md) を参照してください。
+For details, see the [GitHub Actions integration guide](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/github.md) (in Japanese).
+
+## Repository rules
+
+- Changes to `main` require a pull request and a passing `verify` check. Changes under `games/` also require approval from the [code owner](.github/CODEOWNERS).
+- Generated pull requests use `games/<id>` branches, where `<id>` is a 24-character hexadecimal game ID. Each pull request may change only that game's three files.
+- Dependabot checks for GitHub Actions updates weekly. This repository has no npm dependencies.
+
+See [ARTWORK.md](ARTWORK.md) for the original game covers and how they were made.
