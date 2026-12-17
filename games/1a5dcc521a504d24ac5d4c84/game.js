@@ -1,1 +1,374 @@
-function createGame(api){const S={t:0,s:0,h:3,n:0,st:0,w:false,l:false,p:0,a:0,g:0,f:0,m:0,sh:[],r:0};const R=Math.PI*2;const C=(x,y)=>[x*960,y*540];function rnd(a,b){return a+Math.random()*(b-a)}function clamp(v,a,b){return v<a?a:v>b?b:v}function ang(a){a%=R;return a<0?a+R:a}function da(a,b){let d=ang(a)-ang(b);if(d>Math.PI)d-=R;if(d<-Math.PI)d+=R;return Math.abs(d)}function hit(){if(S.l||S.w||S.p<0.12)return;S.p=0;let d=da(S.a,S.g);if(d<Math.PI*68/180*0.5){S.s++;S.n++;S.f=1;S.r=0;api.score(S.s*100);api.sound(880,0.08);api.sound(1320,0.05);for(let i=0;i<24;i++)S.sh.push({x:480+rnd(-18,18),y:270+rnd(-18,18),vx:rnd(-140,140),vy:rnd(-140,140),z:rnd(0.8,1.8),c:1});S.a=S.g;S.g=ang(S.a+Math.PI+rnd(-0.35,0.35));S.sp*=0.94;if(S.n>=8){S.w=true;api.end(true)} }else{S.h--;S.r=0;api.sound(220,0.09);for(let i=0;i<16;i++)S.sh.push({x:480+rnd(-10,10),y:270+rnd(-10,10),vx:rnd(-90,90),vy:rnd(-90,90),z:rnd(0.7,1.4),c:0});if(S.h<=0){S.l=true;api.end(false)}}}S.sp=R/3.6;S.a=rnd(0,R);S.g=ang(S.a+Math.PI*0.55);return function tick(dt){const I=api.input||{};const k=I.keys||{},p=I.pressed||{};if((I.tap||p.Space||p.Enter||p.ArrowUp)&&!S.l&&!S.w)hit();S.t+=dt;S.p+=dt;S.r+=dt;S.a=ang(S.a+S.sp*dt*(S.w?0.1:1));if(!S.w&&!S.l&&S.p>0.15&&da(S.a,S.g)>Math.PI*0.92&&S.r>1.8){S.g=ang(S.a+Math.PI+rnd(-0.45,0.45));S.r=0.2}S.sp+=dt*0.02*S.n;const ctx=api.ctx,w=960,h=540;ctx.clearRect(0,0,w,h);const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#081123');sky.addColorStop(0.55,'#2b1a4a');sky.addColorStop(1,'#ff9b7a');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);for(let i=0;i<3;i++){ctx.fillStyle='rgba(255,255,255,'+(0.04+i*0.02)+')';ctx.beginPath();ctx.ellipse(480,80+i*18,360+i*40,24+i*5,0,0,R);ctx.fill()}ctx.fillStyle='#f5d98c';ctx.beginPath();ctx.arc(760,88,22,0,R);ctx.fill();ctx.fillStyle='#d8c06a';ctx.fillRect(748,84,44,8);ctx.fillStyle='rgba(255,255,255,0.08)';for(let i=0;i<90;i++){const x=(i*73+S.t*8)%960,y=(i*41%220)+(i%5)*5;ctx.fillRect(x,y,2,2)}ctx.fillStyle='#201634';ctx.fillRect(0,380,960,160);for(let i=0;i<11;i++){const x=40+i*90;ctx.fillStyle=i%2?'#6b4a33':'#8d6241';ctx.fillRect(x,430-(i%3)*12,48,60+(i%4)*10);ctx.fillStyle='#ffd88a';for(let j=0;j<4;j++)if((i+j)%3!==0)ctx.fillRect(x+8+(j%2)*18,442+(j*10%34),10,12)}ctx.save();ctx.translate(480,258);ctx.fillStyle='#0a1630';ctx.beginPath();ctx.arc(0,0,186,0,R);ctx.fill();ctx.strokeStyle='#caa24b';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,186,0,R);ctx.stroke();ctx.fillStyle='#3a2a58';ctx.beginPath();ctx.arc(0,0,168,0,R);ctx.fill();for(let i=0;i<60;i++){const a=i/60*R-0.5;const r1=152,r2=i%5===0?168:161;ctx.strokeStyle=i%5===0?'#e9d9a7':'rgba(233,217,167,0.5)';ctx.lineWidth=i%5===0?3:1;ctx.beginPath();ctx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);ctx.stroke()}for(let i=0;i<12;i++){const a=i/12*R-Math.PI/2;ctx.fillStyle='#d7c07a';ctx.beginPath();ctx.arc(Math.cos(a)*132,Math.sin(a)*132,4,0,R);ctx.fill()}ctx.strokeStyle='rgba(152,255,220,0.55)';ctx.lineWidth=20;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,146,S.g-0.33,S.g+0.33);ctx.stroke();ctx.strokeStyle='rgba(152,255,220,0.22)';ctx.lineWidth=40;ctx.beginPath();ctx.arc(0,0,146,S.g-0.42,S.g+0.42);ctx.stroke();ctx.strokeStyle='#f4f1e6';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,146,S.a-0.05,S.a+0.05);ctx.stroke();for(let i=0;i<5;i++){const aa=S.a-i*0.08,rr=146-i*10;ctx.fillStyle='rgba(255,255,255,'+(0.7-i*0.12)+')';ctx.beginPath();ctx.arc(Math.cos(aa)*rr,Math.sin(aa)*rr,6-i,0,R);ctx.fill()}ctx.rotate(S.a-Math.PI/2);ctx.fillStyle='#f8f6ef';ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.lineTo(0,-118);ctx.closePath();ctx.fill();ctx.fillStyle='#ffd56c';ctx.beginPath();ctx.arc(0,-126,10,0,R);ctx.fill();ctx.restore();ctx.fillStyle='#caa24b';ctx.fillRect(448,128,64,22);ctx.fillStyle='#8f6b2b';ctx.fillRect(456,104,48,30);ctx.fillStyle='#fff2b4';ctx.beginPath();ctx.arc(480,126,16,0,R);ctx.fill();ctx.fillStyle='#fff';ctx.save();ctx.translate(480,258);for(let i=0;i<6;i++){ctx.save();ctx.rotate(i*Math.PI/3+S.t*0.08);ctx.strokeStyle='rgba(152,255,220,0.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-200);ctx.stroke();ctx.restore()}ctx.restore();for(let i=S.sh.length-1;i>=0;i--){const q=S.sh[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=18*dt;q.z-=dt*0.8;if(q.z<=0){S.sh.splice(i,1);continue}ctx.fillStyle=q.c?'rgba(255,246,180,'+(q.z*0.9)+')':'rgba(255,170,140,'+(q.z*0.8)+')';ctx.beginPath();ctx.arc(q.x,q.y,2+q.z*2,0,R);ctx.fill()}if(S.f>0){S.f=Math.max(0,S.f-dt*1.8);ctx.fillStyle='rgba(255,255,255,'+(S.f*0.22)+')';ctx.fillRect(0,0,w,h)}ctx.fillStyle='#fff7dc';ctx.font='700 20px sans-serif';ctx.textAlign='left';ctx.fillText('星 '+S.n+'/8',22,34);ctx.fillText('残り '+S.h,22,60);ctx.fillStyle='#f8e0a0';ctx.textAlign='right';ctx.fillText('得点 '+(S.s*100),938,34);if(S.w){ctx.fillStyle='rgba(255,248,220,0.9)';ctx.font='700 34px sans-serif';ctx.textAlign='center';ctx.fillText('夜明け',480,82)}else if(S.l){ctx.fillStyle='rgba(255,235,235,0.9)';ctx.font='700 34px sans-serif';ctx.textAlign='center';ctx.fillText('星が消えた',480,82)}else if(S.s===0&&S.t<3){ctx.fillStyle='rgba(255,255,255,0.8)';ctx.font='600 22px sans-serif';ctx.textAlign='center';ctx.fillText('光る弧に重ねて、星を灯そう',480,82)}}}
+function createGame(api) {
+  const ctx = api.ctx,
+    W = 960,
+    H = 540,
+    TAU = Math.PI * 2
+  const S = {
+    t: 0,
+    score: 0,
+    hits: 0,
+    miss: 0,
+    done: false,
+    won: false,
+    pulse: 0,
+    flash: 0,
+    stars: [],
+    sparks: [],
+    bg: 0,
+    target: 0,
+    rot: 0,
+    speed: TAU / 3.6,
+  }
+  function rand(a, b) {
+    return a + Math.random() * (b - a)
+  }
+  function clamp(v, a, b) {
+    return v < a ? a : v > b ? b : v
+  }
+  function ang(a) {
+    a %= TAU
+    return a < 0 ? a + TAU : a
+  }
+  function dAng(a, b) {
+    let d = ang(a) - ang(b)
+    if (d > Math.PI) d -= TAU
+    if (d < -Math.PI) d += TAU
+    return Math.abs(d)
+  }
+  function spawnTarget() {
+    S.target = ang(S.rot + Math.PI + rand(-0.02, 0.02))
+  }
+  function hit() {
+    if (S.done || S.pulse > 0.12) return
+    const diff = dAng(S.rot, S.target),
+      ok = diff <= (Math.PI * 34) / 180
+    if (ok) {
+      S.hits++
+      S.score += 100
+      api.score(S.score)
+      api.sound(980, 0.07)
+      api.sound(1470, 0.05)
+      S.flash = 1
+      for (let i = 0; i < 28; i++)
+        S.sparks.push({
+          x: 480,
+          y: 250,
+          vx: rand(-180, 180),
+          vy: rand(-180, 180),
+          life: rand(0.35, 0.9),
+          r: rand(1.5, 3.8),
+          c: Math.random() < 0.7,
+        })
+      S.rot = S.target
+      S.speed = (TAU / 3.6) * (1 + 0.08 * S.hits)
+      spawnTarget()
+      if (S.hits >= 8) {
+        S.done = true
+        S.won = true
+        api.end(true)
+      }
+    } else {
+      S.miss++
+      api.sound(180, 0.09)
+      for (let i = 0; i < 14; i++)
+        S.sparks.push({
+          x: 480 + rand(-14, 14),
+          y: 250 + rand(-14, 14),
+          vx: rand(-120, 120),
+          vy: rand(-120, 120),
+          life: rand(0.2, 0.55),
+          r: rand(1.4, 3),
+          c: false,
+        })
+      if (S.miss >= 3) {
+        S.done = true
+        S.won = false
+        api.end(false)
+      }
+    }
+    S.pulse = 0
+  }
+  spawnTarget()
+  return function tick(dt) {
+    const input = api.input || {},
+      keys = input.keys || {},
+      prs = input.pressed || {}
+    if ((input.tap || prs.Space || prs.Enter) && !S.done) hit()
+    S.t += dt
+    S.pulse += dt
+    S.rot = ang(S.rot + S.speed * dt * (S.done ? 0.1 : 1))
+    S.bg = clamp(S.bg + dt * 0.12, 0, 1)
+    if (
+      !S.done &&
+      S.pulse > 1 &&
+      dAng(S.rot, S.target) > Math.PI * 0.75 &&
+      Math.random() < dt * 0.15
+    )
+      spawnTarget()
+    for (let i = S.sparks.length - 1; i >= 0; i--) {
+      const p = S.sparks[i]
+      p.life -= dt
+      p.x += p.vx * dt
+      p.y += p.vy * dt
+      p.vy += 240 * dt
+      if (p.life <= 0) S.sparks.splice(i, 1)
+    }
+    ctx.clearRect(0, 0, W, H)
+    const sky = ctx.createLinearGradient(0, 0, 0, H)
+    sky.addColorStop(0, '#081226')
+    sky.addColorStop(0.34, '#2c1a52')
+    sky.addColorStop(0.68, '#8b3d72')
+    sky.addColorStop(1, '#ffb06f')
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, W, H)
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 97 + S.t * 18) % W,
+        y = ((i * 53) % 260) + Math.sin(i * 0.7 + S.t) * 6
+      ctx.fillRect(x, y, 2, 2)
+    }
+    ctx.fillStyle = '#f6d77a'
+    ctx.beginPath()
+    ctx.arc(786, 92, 20, 0, TAU)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,235,170,0.5)'
+    ctx.beginPath()
+    ctx.arc(786, 92, 34, 0, TAU)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'
+    ctx.beginPath()
+    ctx.moveTo(760, 82)
+    ctx.lineTo(803, 70)
+    ctx.lineTo(792, 113)
+    ctx.closePath()
+    ctx.fill()
+    ctx.save()
+    ctx.translate(0, 0)
+    ctx.fillStyle = '#15112b'
+    ctx.beginPath()
+    ctx.moveTo(0, 430)
+    for (let i = 0; i <= 8; i++) {
+      const x = i * 120,
+        y = 430 - Math.sin(i * 0.6) * 14 - Math.cos(i * 0.9) * 8
+      ctx.lineTo(x, y)
+    }
+    ctx.lineTo(W, 540)
+    ctx.lineTo(0, 540)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = '#2a2340'
+    for (let i = 0; i < 12; i++) {
+      const x = i * 90 + (i % 2) * 18
+      ctx.beginPath()
+      ctx.moveTo(x, 410)
+      ctx.lineTo(x + 42, 360 - (i % 3) * 10)
+      ctx.lineTo(x + 84, 410)
+      ctx.closePath()
+      ctx.fill()
+      ctx.fillStyle = i % 3 === 0 ? '#ffd88b' : '#ffb56f'
+      ctx.fillRect(x + 28, 384, 8, 12)
+      ctx.fillStyle = '#2a2340'
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = 40 + i * 110
+      ctx.fillStyle = i % 2 ? '#8f6340' : '#714d31'
+      ctx.fillRect(x, 390 - (i % 3) * 10, 70, 150)
+      ctx.fillStyle = '#ffdca0'
+      for (let j = 0; j < 5; j++)
+        if ((i + j) % 3 !== 0) ctx.fillRect(x + 10 + (j % 2) * 24, 410 + j * 18, 12, 14)
+      ctx.fillStyle = '#2d2338'
+      ctx.fillRect(x + 6, 530, 58, 10)
+    }
+    ctx.restore()
+    for (let i = 0; i < 12; i++) {
+      const x = 70 + i * 72 + Math.sin(S.t * 0.4 + i) * 6,
+        y = 320 + Math.sin(i * 0.7) * 8
+      ctx.fillStyle = i % 2 ? '#3f2b54' : '#5a3c69'
+      ctx.fillRect(x, y, 18, 40)
+      ctx.fillStyle = '#ffd68a'
+      ctx.fillRect(x + 4, y + 14, 10, 10)
+    }
+    ctx.save()
+    ctx.translate(480, 250)
+    ctx.fillStyle = '#1a1630'
+    ctx.beginPath()
+    ctx.arc(0, 0, 188, 0, TAU)
+    ctx.fill()
+    const g = ctx.createLinearGradient(-180, -180, 180, 180)
+    g.addColorStop(0, '#d8b06a')
+    g.addColorStop(0.5, '#7f5a22')
+    g.addColorStop(1, '#f2d58c')
+    ctx.strokeStyle = g
+    ctx.lineWidth = 16
+    ctx.beginPath()
+    ctx.arc(0, 0, 188, 0, TAU)
+    ctx.stroke()
+    ctx.fillStyle = '#2b213f'
+    ctx.beginPath()
+    ctx.arc(0, 0, 166, 0, TAU)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,237,178,0.3)'
+    ctx.lineWidth = 2
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * TAU - Math.PI / 2,
+        r1 = 150,
+        r2 = i % 5 === 0 ? 170 : 162
+      ctx.beginPath()
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1)
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2)
+      ctx.stroke()
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
+    ctx.lineWidth = 9
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU - Math.PI / 2
+      ctx.beginPath()
+      ctx.arc(Math.cos(a) * 92, Math.sin(a) * 92, 22, 0, TAU)
+      ctx.stroke()
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU - Math.PI / 2
+      ctx.fillStyle = '#f6d8aa'
+      ctx.beginPath()
+      ctx.arc(Math.cos(a) * 132, Math.sin(a) * 132, 4.4, 0, TAU)
+      ctx.fill()
+    }
+    ctx.save()
+    ctx.rotate(S.target - Math.PI / 2)
+    ctx.strokeStyle = 'rgba(180,255,245,0.95)'
+    ctx.lineWidth = 40
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.arc(0, 0, 146, (-Math.PI * 34) / 180, (Math.PI * 34) / 180)
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(180,255,245,0.22)'
+    ctx.lineWidth = 58
+    ctx.beginPath()
+    ctx.arc(0, 0, 146, (-Math.PI * 34) / 180, (Math.PI * 34) / 180)
+    ctx.stroke()
+    ctx.fillStyle = 'rgba(235,255,248,0.96)'
+    ctx.beginPath()
+    ctx.arc(0, -146, 11, 0, TAU)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.moveTo(0, -174)
+    ctx.lineTo(11, -146)
+    ctx.lineTo(0, -118)
+    ctx.lineTo(-11, -146)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'
+    ctx.beginPath()
+    ctx.moveTo(0, -164)
+    ctx.lineTo(7, -146)
+    ctx.lineTo(0, -128)
+    ctx.lineTo(-7, -146)
+    ctx.closePath()
+    ctx.fill()
+    ctx.restore()
+    ctx.rotate(S.rot - Math.PI / 2)
+    ctx.fillStyle = '#f8efe3'
+    ctx.beginPath()
+    ctx.moveTo(-8, 0)
+    ctx.lineTo(8, 0)
+    ctx.lineTo(0, -122)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = '#d8b46a'
+    ctx.beginPath()
+    ctx.arc(0, 0, 10, 0, TAU)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,248,220,0.75)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.lineTo(0, -146)
+    ctx.stroke()
+    ctx.restore()
+    ctx.fillStyle = 'rgba(255,248,220,0.16)'
+    ctx.fillRect(0, 0, W, H)
+    ctx.save()
+    ctx.translate(480, 250)
+    ctx.strokeStyle = 'rgba(255,245,210,0.28)'
+    ctx.lineWidth = 1.5
+    for (let i = 0; i < 8; i++) {
+      ctx.save()
+      ctx.rotate((i * Math.PI) / 4 + S.t * 0.07)
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.lineTo(0, -214)
+      ctx.stroke()
+      ctx.restore()
+    }
+    ctx.restore()
+    ctx.fillStyle = '#fff7dc'
+    for (let i = 0; i < S.hits; i++) {
+      const x = 24 + i * 26,
+        y = 24,
+        cy = 10
+      ctx.beginPath()
+      ctx.moveTo(x, y - cy)
+      ctx.lineTo(x + 3, y - 3)
+      ctx.lineTo(x + 12, y - 2)
+      ctx.lineTo(x + 5, y + 4)
+      ctx.lineTo(x + 7, y + 13)
+      ctx.lineTo(x, y + 8)
+      ctx.lineTo(x - 7, y + 13)
+      ctx.lineTo(x - 5, y + 4)
+      ctx.lineTo(x - 12, y - 2)
+      ctx.lineTo(x - 3, y - 3)
+      ctx.closePath()
+      ctx.fill()
+    }
+    ctx.fillStyle = '#ff6d6d'
+    for (let i = 0; i < 3; i++) {
+      const x = W - 28 - i * 28,
+        y = 24
+      ctx.beginPath()
+      ctx.arc(x, y, 8, 0, TAU)
+      ctx.fill()
+      ctx.beginPath()
+      ctx.arc(x - 6, y - 2, 4, 0, TAU)
+      ctx.arc(x + 6, y - 2, 4, 0, TAU)
+      ctx.fill()
+    }
+    ctx.fillStyle = '#fff7dc'
+    ctx.font = '700 22px sans-serif'
+    ctx.textAlign = 'left'
+    ctx.fillText('星 ' + S.hits + '/8', 20, 64)
+    ctx.textAlign = 'right'
+    ctx.fillText('得点 ' + S.score, 940, 64)
+    ctx.font = '600 18px sans-serif'
+    ctx.fillText('空振り ' + S.miss + '/3', 940, 90)
+    if (!S.done) {
+      ctx.textAlign = 'center'
+      ctx.fillStyle = 'rgba(255,248,230,0.92)'
+      ctx.font = '700 28px sans-serif'
+      ctx.fillText('光る弧に重ねて、星を灯そう', 480, 102)
+    }
+    if (S.flash > 0) {
+      S.flash = Math.max(0, S.flash - dt * 2.2)
+      ctx.fillStyle = 'rgba(255,255,255,' + S.flash * 0.18 + ')'
+      ctx.fillRect(0, 0, W, H)
+    }
+    for (const p of S.sparks) {
+      ctx.fillStyle = p.c
+        ? 'rgba(255,255,255,' + Math.max(0, p.life / 0.9) + ')'
+        : 'rgba(140,240,255,' + Math.max(0, p.life / 0.55) + ')'
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.r, 0, TAU)
+      ctx.fill()
+    }
+    if (S.done) {
+      ctx.fillStyle = 'rgba(8,10,18,0.35)'
+      ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = 'rgba(255,248,220,0.95)'
+      ctx.font = '700 38px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(S.won ? '夜明けへ' : '星が途切れた', 480, 250)
+      ctx.font = '600 22px sans-serif'
+      ctx.fillText(S.won ? '8個の星が灯った' : 'また空に挑もう', 480, 286)
+    }
+  }
+}

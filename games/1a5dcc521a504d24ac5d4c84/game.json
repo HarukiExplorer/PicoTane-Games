@@ -1,8 +1,8 @@
 {
   "title": "星灯りの時計塔",
-  "genre": "casual",
-  "description": "星の時計盤で流星を重ねて灯す、やさしいワンタップゲーム。",
-  "controls": "タップ/クリック/Spaceで星を灯す。空振り3回で終了。8個で夜明け。",
+  "genre": "arcade",
+  "description": "光る針先で青白い星を灯し、時計塔の夜を夜明けへ導く一発勝負の天文アーケード。",
+  "controls": "タップかSpaceで点灯。見送り可。スマホは画面中央付近を押すだけ。",
   "author": {
     "name": "PicoTane",
     "avatar": 2
