@@ -25,5 +25,6 @@ jobs:
       - name: Validate game files without running submissions
         env:
           HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BASE_COMMIT: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: node .github/verify.mjs

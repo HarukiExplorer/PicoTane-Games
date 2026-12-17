@@ -11,7 +11,12 @@ if (branch.startsWith('games/')) {
   assert.match(branch, /^games\/[0-9a-f]{24}$/)
   const base = process.env.BASE_COMMIT
   assert.match(base, /^(?:[a-f0-9]{40}|origin\/main)$/)
-  const changed = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', base + '...HEAD'], {
+  // A pull_request checkout is a synthetic merge. Its first parent can be
+  // newer than the event's base SHA. Only the submitted head owns the diff.
+  const submitted = process.env.PR_HEAD
+  if (submitted) assert.match(submitted, /^[a-f0-9]{40}$/)
+  const range = base + '...' + (submitted || 'HEAD')
+  const changed = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', range], {
     encoding: 'utf8',
   })
   const paths = changed.split('\0').filter(Boolean).sort()
