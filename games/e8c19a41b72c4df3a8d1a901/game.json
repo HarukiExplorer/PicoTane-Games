@@ -1,0 +1,59 @@
+{
+  "title": "深海の呼び声",
+  "genre": "rhythm",
+  "description": "青い深海で、小さな潜水艇と迷子の光るクラゲを探そう。左右から届くソナーに耳を澄ませて、8匹を仲間のもとへ。3ミスで探索終了。",
+  "controls": "ヘッドホン推奨。音が鳴った側の画面をタップ、または左右矢印で回答。0.9秒以内なら早押し150点！ 波紋が見えてからは100点。",
+  "audio": {
+    "version": 2,
+    "bgm": {
+      "style": "aquatic",
+      "bpm": 96,
+      "voice": "flute",
+      "chords": "Dm Bb F C Gm Dm Bb A",
+      "melody": "D4 - . F4 A4 - . . F4 - D4 . C4 - . . A3 - C4 D4 F4 - . . E4 - . D4 C4 - . . G3 - Bb3 . D4 - F4 . F4 - E4 . D4 - . . Bb3 - D4 F4 . D4 C4 . A3 - C#4 . E4 - . .",
+      "beat": "k.......h...h..."
+    },
+    "sfx": [
+      {
+        "motion": "focus",
+        "name": "action",
+        "voice": "glass",
+        "notes": "A5 E6",
+        "stepMs": 145
+      },
+      {
+        "motion": "rise",
+        "name": "collect",
+        "voice": "bubble",
+        "notes": "D4 A4 D5 F5",
+        "stepMs": 72
+      },
+      {
+        "motion": "approach",
+        "name": "hit",
+        "voice": "impact",
+        "notes": "D3 A2",
+        "stepMs": 115
+      },
+      {
+        "motion": "orbit",
+        "name": "win",
+        "voice": "shimmer",
+        "notes": "D4 F4 A4 D5 F5 A5",
+        "stepMs": 115
+      },
+      {
+        "motion": "recede",
+        "name": "lose",
+        "voice": "rumble",
+        "notes": "D3 C3 A2 D2",
+        "stepMs": 150
+      }
+    ]
+  },
+  "author": {
+    "name": "PicoTane",
+    "avatar": 2
+  },
+  "createdAt": "2026-12-17T13:34:02.828Z"
+}
