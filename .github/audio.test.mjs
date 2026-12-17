@@ -17,6 +17,27 @@ test('accepts loop and cue scores as well as independent music or effects', () =
     assert.equal(isAudioPlan(value), true)
 })
 
+test('v2 accepts a bounded arrangement and independent spatial cues while preserving v1', () => {
+  const a = { ...bgm, voice: 'marimba', style: 'bossa' }
+  const b = { ...cue, voice: 'bubble', motion: 'rise' }
+  const spatial = { version: 2, bgm: a, sfx: [b] }
+  for (const value of [spatial, { ...spatial, bgm: null }, { ...spatial, sfx: [] }])
+    assert.equal(isAudioPlan(value), true)
+  for (const value of [
+    { ...spatial, version: 1 },
+    { ...spatial, version: 3 },
+    { ...spatial, bgm },
+    { ...spatial, bgm: { ...a, style: 'import' } },
+    { ...spatial, sfx: [cue] },
+    { ...spatial, sfx: [b, b] },
+    { ...spatial, sfx: [{ ...b, motion: 'custom' }] },
+    { ...spatial, sfx: [{ ...b, gain: 5 }] },
+    { ...plan, bgm: { ...bgm, voice: 'saw' } },
+    { ...plan, sfx: [{ ...cue, voice: 'laser' }] },
+  ])
+    assert.equal(isAudioPlan(value), false)
+})
+
 test('rejects unbounded, executable and ambiguous audio data', () => {
   for (const value of [
     { ...plan, version: 2 },
