@@ -17,13 +17,19 @@ Open the playtest link in the pull request and check that the commit matches the
 
 Each game lives in `games/<id>/` and contains exactly three files.
 
-| File         | Purpose                                                        |
-| ------------ | -------------------------------------------------------------- |
-| `game.json`  | Title, description, genre, controls, author, and creation date |
-| `game.js`    | Game logic and rendering for the browser player                |
-| `cover.webp` | Cover image for the gallery                                    |
+| File         | Purpose                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| `game.json`  | Title, description, genre, controls, author, creation date, and optional music and sound effects |
+| `game.js`    | Game logic and rendering for the browser player                                                  |
+| `cover.webp` | Cover image for the gallery                                                                      |
 
 See the [game API](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/game-api.md) (in Japanese) for input and drawing conventions.
+
+### Audio
+
+An optional `audio` object in `game.json` describes a looping score and short sound effects. The platform synthesizes the sounds from these notes. Existing games can keep using `api.sound()`. The same three files and 4 KiB metadata limit apply to every submission.
+
+Review the music and sound effects in the pinned preview alongside the controls. See the [audio design and examples](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/audio.md) and the [version 1 validator](.github/audio.ts).
 
 ### Validate the library
 

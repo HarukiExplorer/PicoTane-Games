@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { Script } from 'node:vm'
+import { isAudioPlan } from './audio.ts'
 
 const files = ['cover.webp', 'game.js', 'game.json']
 const genres = ['action', 'puzzle', 'arcade', 'race', 'rhythm', 'casual']
@@ -47,7 +48,9 @@ for (const id of ids) {
     return readFileSync(file)
   }
   const meta = JSON.parse(read('game.json', 4096))
+  if (Object.hasOwn(meta, 'audio')) assert.ok(isAudioPlan(meta.audio), 'Invalid audio plan for ' + id)
   assert.deepEqual(Object.keys(meta).sort(), [
+    ...(Object.hasOwn(meta, 'audio') ? ['audio'] : []),
     'author',
     'controls',
     'createdAt',
