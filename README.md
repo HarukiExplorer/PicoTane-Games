@@ -27,9 +27,9 @@ See the [game API](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/gam
 
 ### Audio
 
-An optional `audio` object in `game.json` describes a looping score and short sound effects. The platform synthesizes the sounds from these notes. Existing games can keep using `api.sound()`. The same three files and 4 KiB metadata limit apply to every submission.
+An optional `audio` object in `game.json` describes a looping score and short sound effects. The platform synthesizes the sounds from these notes. Version 2 adds stereo arrangements and a spatial motion for each effect. Version 1 scores remain playable. Existing games can keep using `api.sound()`. The same three files and 4 KiB metadata limit apply to every submission.
 
-Review the music and sound effects in the pinned preview alongside the controls. See the [audio design and examples](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/audio.md) and the [version 1 validator](.github/audio.ts).
+Review the music and sound effects in the pinned preview alongside the controls. See the [audio design and examples](https://github.com/HarukiExplorer/PicoTane/blob/main/docs/audio.md) and the [audio validator](.github/audio.ts).
 
 ### Validate the library
 
