@@ -45,8 +45,15 @@ jobs:
         run: node scripts/prepare-game.ts
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ !inputs.check_only && secrets.OPENAI_API_KEY || '' }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      - name: Check Japanese font coverage for game covers
+        run: |
+          if [ -z "$(fc-list :lang=ja family)" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
+          test -n "$(fc-list :lang=ja family)"
       - name: Playtest
         run: node scripts/check-candidate.ts
       - name: Upload the verified three files
