@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Check the audio contract
+        run: node --test .github/audio.test.mjs
       - name: Validate game files without running submissions
         env:
           HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
